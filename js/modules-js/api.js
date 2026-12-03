@@ -1,148 +1,53 @@
-// Módulo de API - Requisições Assíncronas
+// Módulo de API - Requisições assíncronas
 const API = {
   BASE_URL: 'http://localhost:3000',
   VIACEP_URL: 'https://viacep.com.br/ws',
 
-  // Buscar todos os imóveis
-  buscarImoveis: function(callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/imoveis',
-      type: 'GET',
-      dataType: 'json',
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao buscar imóveis:', error);
-        if (errorCallback) errorCallback(error);
-      },
-    });
+  async buscarImoveis() {
+    const response = await fetch(`${this.BASE_URL}/imoveis`);
+    if (!response.ok) throw new Error('Não foi possível carregar os imóveis.');
+    return response.json();
   },
 
-  // Buscar um imóvel por ID
-  buscarImovelPorId: function(id, callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/imoveis/' + id,
-      type: 'GET',
-      dataType: 'json',
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao buscar imóvel:', error);
-        if (errorCallback) errorCallback(error);
-      },
-    });
+  async buscarImovelPorId(id) {
+    const response = await fetch(`${this.BASE_URL}/imoveis/${id}`);
+    if (!response.ok) throw new Error('Não foi possível carregar os detalhes do imóvel.');
+    return response.json();
   },
 
-  // Adicionar novo imóvel
-  adicionarImovel: function(imovel, callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/imoveis',
-      type: 'POST',
-      contentType: 'application/json',
-      data: JSON.stringify(imovel),
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao adicionar imóvel:', error);
-        if (errorCallback) errorCallback(error);
-      },
+  async adicionarImovel(imovel) {
+    const response = await fetch(`${this.BASE_URL}/imoveis`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(imovel)
     });
+    if (!response.ok) throw new Error('Não foi possível cadastrar o imóvel.');
+    return response.json();
   },
 
-  // Atualizar imóvel
-  atualizarImovel: function(id, imovel, callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/imoveis/' + id,
-      type: 'PUT',
-      contentType: 'application/json',
-      data: JSON.stringify(imovel),
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao atualizar imóvel:', error);
-        if (errorCallback) errorCallback(error);
-      },
+  async adicionarProposta(proposta) {
+    const response = await fetch(`${this.BASE_URL}/propostas`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(proposta)
     });
+    if (!response.ok) throw new Error('Não foi possível enviar a proposta.');
+    return response.json();
   },
 
-  // Deletar imóvel
-  deletarImovel: function(id, callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/imoveis/' + id,
-      type: 'DELETE',
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao deletar imóvel:', error);
-        if (errorCallback) errorCallback(error);
-      },
-    });
-  },
+  async buscarEnderecoPorCEP(cep) {
+    const cepLimpo = String(cep).replace(/\D/g, '');
 
-  // Buscar endereço por CEP (ViaCEP API Pública)
-  buscarEnderecoPorCEP: function(cep) {
-    const cepLimpo = cep.replace(/\D/g, '');
-    if (cepLimpo.length !== 8) {
-      $('#cep-error').text('CEP deve ter 8 dígitos').show();
-      return;
+    if (!/^\d{8}$/.test(cepLimpo)) {
+      throw new Error('Digite um CEP válido com 8 dígitos.');
     }
 
-    $.ajax({
-      url: this.VIACEP_URL + '/' + cepLimpo + '/json',
-      type: 'GET',
-      dataType: 'json',
-      success: function(data) {
-        if (data.erro) {
-          $('#cep-error').text('CEP não encontrado').show();
-        } else {
-          $('#endereco').val(data.logradouro);
-          $('#bairro').val(data.bairro);
-          $('#cidade').val(data.localidade);
-          $('#cep-error').hide();
-        }
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao buscar CEP:', error);
-        $('#cep-error').text('Erro ao buscar CEP').show();
-      },
-    });
-  },
+    const response = await fetch(`${this.VIACEP_URL}/${cepLimpo}/json`);
+    if (!response.ok) throw new Error('Não foi possível consultar o ViaCEP.');
 
-  // Adicionar proposta/contato
-  adicionarProposta: function(proposta, callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/propostas',
-      type: 'POST',
-      contentType: 'application/json',
-      data: JSON.stringify(proposta),
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao enviar proposta:', error);
-        if (errorCallback) errorCallback(error);
-      },
-    });
-  },
+    const data = await response.json();
+    if (data.erro) throw new Error('CEP não encontrado. Preencha o endereço manualmente.');
 
-  // Buscar propostas
-  buscarPropostas: function(callback, errorCallback) {
-    $.ajax({
-      url: this.BASE_URL + '/propostas',
-      type: 'GET',
-      dataType: 'json',
-      success: function(data) {
-        callback(data);
-      },
-      error: function(xhr, status, error) {
-        console.error('Erro ao buscar propostas:', error);
-        if (errorCallback) errorCallback(error);
-      },
-    });
-  },
+    return data;
+  }
 };
