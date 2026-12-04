@@ -37,7 +37,6 @@ const API = {
 
   async buscarEnderecoPorCEP(cep) {
     const cepLimpo = String(cep).replace(/\D/g, '');
-
     if (!/^\d{8}$/.test(cepLimpo)) {
       throw new Error('Digite um CEP válido com 8 dígitos.');
     }
@@ -47,7 +46,6 @@ const API = {
 
     const data = await response.json();
     if (data.erro) throw new Error('CEP não encontrado. Preencha o endereço manualmente.');
-
     return data;
   }
 };
