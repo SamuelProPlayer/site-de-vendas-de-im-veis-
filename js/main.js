@@ -5,19 +5,41 @@ $(document).ready(function() {
   // ============================================================
   let imoveisCache = [];
 
-  function carregarImoveis() {
-    API.buscarImoveis(
-      function(imoveis) {
-        imoveisCache = imoveis;
-        renderizarImoveis(imoveis);
-      },
-      function(error) {
-        console.error('Erro ao carregar imóveis:', error);
-        $('#imoveis-container').html(
-          '<p style="text-align: center; color: #666; padding: 2rem;">Erro ao carregar imóveis. Verifique a conexão com o servidor.</p>'
-        );
+  async function carregarImoveis() {
+    try {
+      let imoveis;
+      const emDesenvolvimentoLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+      if (emDesenvolvimentoLocal) {
+        try {
+          imoveis = await API.buscarImoveis();
+        } catch (erroApi) {
+          console.warn('A API local não respondeu; carregando os imóveis de db.json.', erroApi);
+        }
       }
-    );
+
+      if (!imoveis?.length) {
+        const response = await fetch('db.json');
+        if (!response.ok) {
+          throw new Error(`Não foi possível carregar db.json (status ${response.status}).`);
+        }
+
+        const dados = await response.json();
+        if (!Array.isArray(dados.imoveis)) {
+          throw new Error('db.json não contém uma lista de imóveis.');
+        }
+
+        imoveis = dados.imoveis;
+      }
+
+      imoveisCache = imoveis;
+      renderizarImoveis(imoveis);
+    } catch (error) {
+      console.error('Erro ao carregar imóveis:', error);
+      $('#imoveis-container').html(
+        '<p style="text-align: center; color: #666; padding: 2rem;">Não foi possível carregar os imóveis. Tente novamente mais tarde.</p>'
+      );
+    }
   }
 
   // ============================================================
@@ -38,7 +60,7 @@ $(document).ready(function() {
       const card = `
         <article class="card-img" data-imovel-id="${imovel.id}">
           <div class="imovel-image">
-            <img src="${imovel.imagens[0]}" alt="${imovel.nome}" loading="lazy">
+            <img src="${imovel.imagens?.[0] || 'img(product)/sobrado.jpg'}" alt="${imovel.nome}" loading="lazy" onerror="this.onerror=null; this.src='img(product)/sobrado.jpg';">
             <span class="imovel-badge">${imovel.badge || 'Destaque'}</span>
           </div>
           <div class="imovel-details">
