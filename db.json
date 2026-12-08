@@ -95,6 +95,26 @@
       "cep": "03104000",
       "atributos": ["Piscina Privativa", "Home Office", "Adega", "Cond. Fechado", "Segurança 24h", "Paisagismo"]
     }
+
+    {
+      "id": 6,
+      "nome": "Sobrado do sol",
+      "preco": 3800000,
+      "tipo": "sobrado",
+      "suites": 4,
+      "banheiros": 5,
+      "area": 320,
+      "finalidade": "venda",
+      "cidade": "São Paulo",
+      "bairro": "Mooca",
+      "descricao": "Sobrado em condomínio fechado com infraestrutura de primeiro mundo. Acabamento contemporâneo com acabamento em madeira.",
+      "descricaoCompleta": "Sobrado moderno em condomínio fechado de alto padrão. Piso inferior com sala integrada, cozinha gourmet, adega climatizada. Piso superior com 3 suítes. Home office. Piscina privativa. Garagem para 3 veículos.",
+      "imagens": ["img(product)/sobrado3.jpg"],
+      "badge": "Condomínio",
+      "endereco": "Rua Mooca 654",
+      "cep": "03104000",
+      "atributos": ["Piscina Privativa", "Home Office", "Adega", "Cond. Fechado", "Segurança 24h", "Paisagismo"]
+    }
   ],
   "propostas": [],
   "usuarios": [
